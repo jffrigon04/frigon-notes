@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notes & Outlook — Frigon</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
+<script src="https://unpkg.com/@azure/msal-browser@3.10.0/lib/msal-browser.min.js"></script>
 <style>
 :root {
   --bg: #f5f3ee;
@@ -609,8 +609,8 @@ textarea { resize: vertical; min-height: 70px; }
 // ── MSAL CONFIG ──
 const msalConfig = {
   auth: {
-    clientId: "14d82eec-204b-4c2f-b7e8-296a70dab67e", // Microsoft Graph Explorer public client ID
-    authority: "https://login.microsoftonline.com/f8cdef31-a31e-4b4a-93e4-5f571e91255a",
+    clientId: "6b51289d-56ec-401e-9fea-2dfce5fc1484", // Microsoft Graph Explorer public client ID
+    authority: "https://login.microsoftonline.com/organizations",
     redirectUri: window.location.href.split('?')[0]
   },
   cache: { cacheLocation: "localStorage", storeAuthStateInCookie: true }
@@ -652,10 +652,21 @@ async function initMsal() {
 }
 
 async function signIn() {
+  if (!msalInstance) {
+    showToast('⏳ Chargement, réessaie dans 2 secondes...', 'error');
+    setTimeout(() => initMsal(), 1000);
+    return;
+  }
   try {
-    await msalInstance.loginRedirect(loginRequest);
+    // Use popup - works with local files and avoids redirect issues
+    const result = await msalInstance.loginPopup(loginRequest);
+    accessToken = result.accessToken;
+    currentUser = result.account;
+    showApp();
   } catch (e) {
-    showToast('Erreur de connexion: ' + e.message, 'error');
+    if (e.errorCode !== 'user_cancelled') {
+      showToast('Erreur: ' + e.message, 'error');
+    }
   }
 }
 
@@ -1001,7 +1012,16 @@ async function deleteRdv(id) {
 }
 
 // ── START ──
-initMsal();
+function waitForMsal(retries = 20) {
+  if (typeof msal !== 'undefined') {
+    initMsal();
+  } else if (retries > 0) {
+    setTimeout(() => waitForMsal(retries - 1), 300);
+  } else {
+    document.querySelector('.btn-ms').textContent = '❌ Erreur de chargement — recharge la page';
+  }
+}
+waitForMsal();
 </script>
 </body>
 </html>

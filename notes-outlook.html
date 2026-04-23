@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes & Outlook — Frigon</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
+<style>
+:root {
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --border: #e2ddd4;
+  --accent: #1a56a0;
+  --accent-light: #e8f0fb;
+  --accent2: #c94f1e;
+  --accent3: #2a7a4b;
+  --text: #1a1814;
+  --muted: #8a8070;
+  --warn: #c94f1e;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+}
+
+/* LOGIN SCREEN */
+#login-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg);
+}
+.login-card {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 48px 40px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.login-logo {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 6px;
+  letter-spacing: -1px;
+}
+.login-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-bottom: 36px;
+  line-height: 1.5;
+}
+.login-features {
+  text-align: left;
+  margin-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.login-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.feat-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.btn-ms {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 20px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.2px;
+}
+.btn-ms:hover { background: #1447893; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(26,86,160,0.3); }
+.btn-ms svg { width: 20px; height: 20px; }
+
+/* HEADER */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.app-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-light);
+  border-radius: 20px;
+  padding: 4px 12px 4px 4px;
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.user-avatar {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.sync-indicator {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.sync-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent3);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.btn-logout {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-logout:hover { border-color: var(--warn); color: var(--warn); }
+
+/* TABS */
+.tabs {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  padding: 0 16px;
+}
+.tab-btn {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 14px 18px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* MAIN */
+main { padding: 20px 16px; max-width: 800px; margin: 0 auto; }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* INPUT CARD */
+.input-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+}
+.input-card:focus-within { box-shadow: 0 4px 20px rgba(26,86,160,0.1); border-color: #b8cce8; }
+.input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.input-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 140px; }
+.input-group label {
+  font-size: 0.68rem;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+input[type="text"], input[type="datetime-local"], input[type="date"], textarea, select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 0.88rem;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--accent); background: #fff; }
+textarea { resize: vertical; min-height: 70px; }
+
+/* SECTION HEADER */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0 10px;
+}
+.section-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section-count {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+/* BUTTONS */
+.btn {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #144789; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-danger { background: transparent; color: var(--warn); border: 1px solid #f0c4b8; padding: 6px 10px; font-size: 0.75rem; }
+.btn-danger:hover { background: var(--warn); color: #fff; border-color: var(--warn); }
+.btn-done { background: transparent; color: var(--accent3); border: 1px solid #b8dfc8; padding: 6px 10px; font-size: 0.75rem; }
+.btn-done:hover { background: var(--accent3); color: #fff; }
+.btn-outlook {
+  background: var(--accent-light);
+  color: var(--accent);
+  border: 1px solid #b8cce8;
+  padding: 6px 10px;
+  font-size: 0.72rem;
+}
+.btn-outlook:hover { background: var(--accent); color: #fff; }
+
+/* ITEM CARDS */
+.item-list { display: flex; flex-direction: column; gap: 8px; }
+.item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  transition: all 0.2s;
+  box-shadow: var(--shadow);
+  animation: slideIn 0.2s ease;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.item-card:hover { border-color: #c8c0b4; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.item-card.done { opacity: 0.5; }
+.item-card.done .item-title { text-decoration: line-through; }
+.item-card.synced { border-left: 3px solid var(--accent); }
+.item-bar {
+  width: 3px;
+  border-radius: 2px;
+  align-self: stretch;
+  flex-shrink: 0;
+  min-height: 20px;
+}
+.item-body { flex: 1; min-width: 0; }
+.item-title { font-weight: 500; font-size: 0.92rem; line-height: 1.4; word-break: break-word; }
+.item-desc { font-size: 0.82rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+.item-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; align-items: center; }
+.tag {
+  font-size: 0.67rem;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+.tag-blue { background: var(--accent-light); color: var(--accent); }
+.tag-red { background: #fdeae4; color: var(--warn); }
+.tag-green { background: #e4f5ec; color: var(--accent3); }
+.tag-gray { background: var(--surface2); color: var(--muted); }
+.tag-warn { background: #fef3e2; color: #c47c1a; }
+.item-date { font-size: 0.75rem; color: var(--muted); font-style: italic; }
+.item-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.outlook-badge {
+  font-size: 0.65rem;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-light);
+  padding: 1px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+
+/* DASHBOARD */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.dash-card:hover { transform: translateY(-2px); }
+.dash-num {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.dash-label { font-size: 0.72rem; color: var(--muted); margin-top: 4px; font-family: 'Bricolage Grotesque', sans-serif; text-transform: uppercase; letter-spacing: 0.8px; }
+
+/* LOADING */
+.loading {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--muted); font-size: 0.85rem; padding: 20px;
+  justify-content: center;
+}
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* EMPTY */
+.empty {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.empty-icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+
+/* TOAST */
+#toast {
+  position: fixed;
+  bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--text);
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 600;
+  z-index: 999;
+  display: none;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: popUp 0.25s ease;
+}
+#toast.success { background: var(--accent3); }
+#toast.error { background: var(--warn); }
+@keyframes popUp { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@media (max-width: 500px) {
+  .login-card { padding: 32px 20px; }
+  main { padding: 14px 10px; }
+  .item-actions { flex-direction: column; }
+  header { padding: 0 12px; }
+  .user-chip span { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">📋 Frigon Notes</div>
+    <div class="login-sub">Connecte-toi avec ton compte Microsoft 365 pour synchroniser tes notes, tâches et rendez-vous avec Outlook.</div>
+    <div class="login-features">
+      <div class="login-feature"><div class="feat-icon" style="background:#e8f0fb">📅</div><span>Rendez-vous créés directement dans ton calendrier Outlook</span></div>
+      <div class="login-feature"><div class="feat-icon" style="background:#e4f5ec">✅</div><span>Tâches synchronisées avec Microsoft To Do</span></div>
+      <div class="login-feature"><div class="feat-icon" style="background:#fef3e2">📝</div><span>Notes sauvegardées localement, toujours disponibles</span></div>
+      <div class="login-feature"><div class="feat-icon" style="background:#fdeae4">🔔</div><span>Rappels visibles sur ton iPhone via Outlook</span></div>
+    </div>
+    <button class="btn-ms" onclick="signIn()">
+      <svg viewBox="0 0 21 21" fill="none"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+      Se connecter avec Microsoft 365
+    </button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen" style="display:none">
+  <header>
+    <div class="header-left">
+      <div class="app-title">📋 Frigon Notes</div>
+      <div class="user-chip">
+        <div class="user-avatar" id="user-initials">JF</div>
+        <span id="user-name">Jean-François</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="sync-indicator">
+        <div class="sync-dot"></div>
+        <span>Outlook sync</span>
+      </div>
+      <button class="btn-logout" onclick="signOut()">Déconnexion</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('dashboard',this)">🏠 Accueil</button>
+    <button class="tab-btn" onclick="showTab('notes',this)">📝 Notes</button>
+    <button class="tab-btn" onclick="showTab('taches',this)">✅ Tâches</button>
+    <button class="tab-btn" onclick="showTab('rdv',this)">📅 Calendrier</button>
+  </div>
+
+  <main>
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="dash-grid">
+        <div class="dash-card"><div class="dash-num" id="d-notes" style="color:var(--accent2)">—</div><div class="dash-label">Notes</div></div>
+        <div class="dash-card"><div class="dash-num" id="d-taches" style="color:var(--accent3)">—</div><div class="dash-label">Tâches</div></div>
+        <div class="dash-card"><div class="dash-num" id="d-rdv" style="color:var(--accent)">—</div><div class="dash-label">RDV Outlook</div></div>
+      </div>
+      <div class="section-header"><div class="section-title">Prochains rendez-vous Outlook</div></div>
+      <div id="dash-rdv" class="item-list"><div class="loading"><div class="spinner"></div> Chargement depuis Outlook...</div></div>
+      <div class="section-header" style="margin-top:20px"><div class="section-title">Tâches actives</div></div>
+      <div id="dash-taches" class="item-list"></div>
+    </div>
+
+    <!-- NOTES -->
+    <div id="tab-notes" class="tab-content">
+      <div class="input-card">
+        <div class="input-row">
+          <div class="input-group" style="flex:2">
+            <label>Titre</label>
+            <input type="text" id="note-title" placeholder="Titre de la note...">
+          </div>
+          <div class="input-group">
+            <label>Catégorie</label>
+            <select id="note-cat">
+              <option value="idea">💡 Idée</option>
+              <option value="perso">🏠 Personnel</option>
+              <option value="travail">💼 Travail</option>
+              <option value="autre">📌 Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-group" style="margin-top:10px">
+          <label>Contenu</label>
+          <textarea id="note-content" placeholder="Écris ta note ici..."></textarea>
+        </div>
+        <div style="margin-top:12px;text-align:right">
+          <button class="btn btn-primary" onclick="addNote()">+ Ajouter la note</button>
+        </div>
+      </div>
+      <div class="section-header">
+        <div class="section-title">Mes notes</div>
+        <div class="section-count" id="notes-count">0</div>
+      </div>
+      <div id="notes-list" class="item-list"></div>
+    </div>
+
+    <!-- TÂCHES -->
+    <div id="tab-taches" class="tab-content">
+      <div class="input-card">
+        <div class="input-row">
+          <div class="input-group" style="flex:2">
+            <label>Tâche</label>
+            <input type="text" id="tache-title" placeholder="À faire...">
+          </div>
+          <div class="input-group">
+            <label>Priorité</label>
+            <select id="tache-prio">
+              <option value="high">🔴 Urgent</option>
+              <option value="normal" selected>🟡 Normal</option>
+              <option value="low">🟢 Faible</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Échéance</label>
+            <input type="date" id="tache-date">
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span style="font-size:0.75rem;color:var(--accent);background:var(--accent-light);padding:4px 10px;border-radius:6px;font-family:'Bricolage Grotesque',sans-serif;font-weight:600">📤 Synchronisé avec Microsoft To Do</span>
+          <button class="btn btn-primary" id="btn-add-tache" onclick="addTache()">+ Ajouter dans Outlook</button>
+        </div>
+      </div>
+      <div class="section-header">
+        <div class="section-title">Tâches Outlook</div>
+        <button class="btn btn-outlook" onclick="loadTaches()">↻ Rafraîchir</button>
+      </div>
+      <div id="taches-list" class="item-list"><div class="loading"><div class="spinner"></div> Chargement...</div></div>
+    </div>
+
+    <!-- CALENDRIER -->
+    <div id="tab-rdv" class="tab-content">
+      <div class="input-card">
+        <div class="input-row">
+          <div class="input-group" style="flex:2">
+            <label>Titre du rendez-vous</label>
+            <input type="text" id="rdv-title" placeholder="Réunion, médecin, appel...">
+          </div>
+          <div class="input-group">
+            <label>Début</label>
+            <input type="datetime-local" id="rdv-start">
+          </div>
+          <div class="input-group">
+            <label>Fin</label>
+            <input type="datetime-local" id="rdv-end">
+          </div>
+        </div>
+        <div class="input-row" style="margin-top:10px">
+          <div class="input-group">
+            <label>Lieu / Notes</label>
+            <input type="text" id="rdv-lieu" placeholder="Adresse, lien Teams, détails...">
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span style="font-size:0.75rem;color:var(--accent);background:var(--accent-light);padding:4px 10px;border-radius:6px;font-family:'Bricolage Grotesque',sans-serif;font-weight:600">📅 Créé dans ton calendrier Outlook + iPhone</span>
+          <button class="btn btn-primary" id="btn-add-rdv" onclick="addRdv()">+ Créer dans Outlook</button>
+        </div>
+      </div>
+      <div class="section-header">
+        <div class="section-title">Prochains rendez-vous</div>
+        <button class="btn btn-outlook" onclick="loadRdv()">↻ Rafraîchir</button>
+      </div>
+      <div id="rdv-list" class="item-list"><div class="loading"><div class="spinner"></div> Chargement depuis Outlook...</div></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── MSAL CONFIG ──
+const msalConfig = {
+  auth: {
+    clientId: "14d82eec-204b-4c2f-b7e8-296a70dab67e", // Microsoft Graph Explorer public client ID
+    authority: "https://login.microsoftonline.com/f8cdef31-a31e-4b4a-93e4-5f571e91255a",
+    redirectUri: window.location.href.split('?')[0]
+  },
+  cache: { cacheLocation: "localStorage", storeAuthStateInCookie: true }
+};
+
+const loginRequest = {
+  scopes: ["User.Read", "Calendars.ReadWrite", "Tasks.ReadWrite"]
+};
+
+let msalInstance;
+let accessToken = null;
+let currentUser = null;
+
+// ── INIT ──
+async function initMsal() {
+  try {
+    msalInstance = new msal.PublicClientApplication(msalConfig);
+    await msalInstance.initialize();
+
+    // Handle redirect
+    const result = await msalInstance.handleRedirectPromise();
+    if (result) {
+      accessToken = result.accessToken;
+      currentUser = result.account;
+      showApp();
+      return;
+    }
+
+    // Check existing session
+    const accounts = msalInstance.getAllAccounts();
+    if (accounts.length > 0) {
+      currentUser = accounts[0];
+      await acquireToken();
+      showApp();
+    }
+  } catch (e) {
+    console.error('MSAL init error:', e);
+  }
+}
+
+async function signIn() {
+  try {
+    await msalInstance.loginRedirect(loginRequest);
+  } catch (e) {
+    showToast('Erreur de connexion: ' + e.message, 'error');
+  }
+}
+
+async function signOut() {
+  await msalInstance.logoutRedirect({ account: currentUser });
+}
+
+async function acquireToken() {
+  try {
+    const result = await msalInstance.acquireTokenSilent({
+      ...loginRequest,
+      account: currentUser
+    });
+    accessToken = result.accessToken;
+  } catch (e) {
+    await msalInstance.acquireTokenRedirect({ ...loginRequest, account: currentUser });
+  }
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  const name = currentUser?.name || currentUser?.username || 'Utilisateur';
+  const initials = name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('user-name').textContent = name.split(' ')[0];
+  document.getElementById('user-initials').textContent = initials;
+  renderNotes();
+  loadRdv();
+  loadTaches();
+}
+
+// ── GRAPH API ──
+async function graphGet(url) {
+  await acquireToken();
+  const r = await fetch('https://graph.microsoft.com/v1.0' + url, {
+    headers: { Authorization: 'Bearer ' + accessToken }
+  });
+  if (!r.ok) throw new Error('Graph error: ' + r.status);
+  return r.json();
+}
+
+async function graphPost(url, body) {
+  await acquireToken();
+  const r = await fetch('https://graph.microsoft.com/v1.0' + url, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err?.error?.message || 'Erreur ' + r.status);
+  }
+  return r.json();
+}
+
+async function graphDelete(url) {
+  await acquireToken();
+  await fetch('https://graph.microsoft.com/v1.0' + url, {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer ' + accessToken }
+  });
+}
+
+async function graphPatch(url, body) {
+  await acquireToken();
+  const r = await fetch('https://graph.microsoft.com/v1.0' + url, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error('Erreur patch');
+  return r.json();
+}
+
+// ── TABS ──
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'dashboard') { loadRdv(); loadTaches(); }
+}
+
+// ── TOAST ──
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// ── FORMAT ──
+function fmtDT(str) {
+  if (!str) return '';
+  return new Date(str).toLocaleString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+function fmtDateOnly(str) {
+  if (!str) return '';
+  return new Date(str + 'T00:00:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function isOverdue(str) { return str && new Date(str) < new Date(); }
+
+// ─── NOTES (local) ───
+const NS = { get: () => JSON.parse(localStorage.getItem('frigon_notes') || '[]'), set: v => localStorage.setItem('frigon_notes', JSON.stringify(v)) };
+const catMeta = { idea: { label: '💡 Idée', cls: 'tag-warn' }, perso: { label: '🏠 Personnel', cls: 'tag-green' }, travail: { label: '💼 Travail', cls: 'tag-blue' }, autre: { label: '📌 Autre', cls: 'tag-gray' } };
+
+function addNote() {
+  const title = document.getElementById('note-title').value.trim();
+  const content = document.getElementById('note-content').value.trim();
+  const cat = document.getElementById('note-cat').value;
+  if (!title) { showToast('⚠️ Ajoute un titre!', 'error'); return; }
+  const notes = NS.get();
+  notes.unshift({ id: Date.now(), title, content, cat, date: new Date().toISOString() });
+  NS.set(notes);
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-content').value = '';
+  renderNotes();
+  showToast('📝 Note ajoutée!', 'success');
+}
+
+function deleteNote(id) {
+  NS.set(NS.get().filter(n => n.id !== id));
+  renderNotes();
+}
+
+function renderNotes() {
+  const notes = NS.get();
+  document.getElementById('notes-count').textContent = notes.length;
+  document.getElementById('d-notes').textContent = notes.length;
+  const list = document.getElementById('notes-list');
+  if (!notes.length) { list.innerHTML = '<div class="empty"><span class="empty-icon">📝</span>Aucune note pour l\'instant</div>'; return; }
+  const cm = catMeta;
+  list.innerHTML = notes.map(n => `
+    <div class="item-card">
+      <div class="item-bar" style="background:${n.cat==='idea'?'#f0a030':n.cat==='perso'?'var(--accent3)':n.cat==='travail'?'var(--accent)':'var(--muted)'}"></div>
+      <div class="item-body">
+        <div class="item-title">${escHtml(n.title)}</div>
+        ${n.content ? `<div class="item-desc">${escHtml(n.content)}</div>` : ''}
+        <div class="item-meta">
+          <span class="tag ${(cm[n.cat]||cm.autre).cls}">${(cm[n.cat]||cm.autre).label}</span>
+          <span class="item-date">${new Date(n.date).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})}</span>
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-danger" onclick="deleteNote(${n.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── TÂCHES (Outlook / Microsoft To Do) ───
+let taskListId = null;
+
+async function getTaskListId() {
+  if (taskListId) return taskListId;
+  const data = await graphGet('/me/todo/lists');
+  // Find "Tasks" or default list
+  const lists = data.value || [];
+  const def = lists.find(l => l.wellknownListName === 'defaultList') || lists[0];
+  taskListId = def?.id;
+  return taskListId;
+}
+
+async function loadTaches() {
+  const listEl = document.getElementById('taches-list');
+  const dashEl = document.getElementById('dash-taches');
+  listEl.innerHTML = '<div class="loading"><div class="spinner"></div> Chargement depuis Outlook...</div>';
+  try {
+    const listId = await getTaskListId();
+    if (!listId) { listEl.innerHTML = '<div class="empty"><span class="empty-icon">⚠️</span>Aucune liste de tâches trouvée</div>'; return; }
+    const data = await graphGet(`/me/todo/lists/${listId}/tasks?$filter=status ne 'completed'&$orderby=importance desc&$top=20`);
+    const tasks = data.value || [];
+    document.getElementById('d-taches').textContent = tasks.length;
+    renderTachesList(tasks, listEl);
+    renderTachesDash(tasks.slice(0, 3), dashEl);
+  } catch (e) {
+    listEl.innerHTML = `<div class="empty"><span class="empty-icon">❌</span>${e.message}</div>`;
+  }
+}
+
+function renderTachesList(tasks, el) {
+  if (!tasks.length) { el.innerHTML = '<div class="empty"><span class="empty-icon">✅</span>Aucune tâche active dans Outlook</div>'; return; }
+  const prioMap = { high: { cls: 'tag-red', label: '🔴 Urgent' }, normal: { cls: 'tag-warn', label: '🟡 Normal' }, low: { cls: 'tag-green', label: '🟢 Faible' } };
+  el.innerHTML = tasks.map(t => {
+    const p = prioMap[t.importance] || prioMap.normal;
+    const due = t.dueDateTime?.dateTime;
+    return `
+      <div class="item-card synced">
+        <div class="item-bar" style="background:${t.importance==='high'?'var(--warn)':t.importance==='low'?'var(--accent3)':'#c47c1a'}"></div>
+        <div class="item-body">
+          <div class="item-title">${escHtml(t.title)}</div>
+          <div class="item-meta">
+            <span class="outlook-badge">Outlook</span>
+            <span class="tag ${p.cls}">${p.label}</span>
+            ${due ? `<span class="item-date ${isOverdue(due)?'style="color:var(--warn)"':''}">${fmtDateOnly(due.split('T')[0])}</span>` : ''}
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-done" onclick="completeTask('${t.id}')">✓ Fait</button>
+          <button class="btn btn-danger" onclick="deleteTask('${t.id}')">🗑</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTachesDash(tasks, el) {
+  if (!tasks.length) { el.innerHTML = '<div class="empty"><span class="empty-icon">✅</span>Aucune tâche active</div>'; return; }
+  el.innerHTML = tasks.map(t => `
+    <div class="item-card synced">
+      <div class="item-bar" style="background:${t.importance==='high'?'var(--warn)':'var(--accent3)'}"></div>
+      <div class="item-body">
+        <div class="item-title">${escHtml(t.title)}</div>
+        <div class="item-meta"><span class="outlook-badge">Outlook</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addTache() {
+  const title = document.getElementById('tache-title').value.trim();
+  const prio = document.getElementById('tache-prio').value;
+  const date = document.getElementById('tache-date').value;
+  if (!title) { showToast('⚠️ Décris la tâche!', 'error'); return; }
+  const btn = document.getElementById('btn-add-tache');
+  btn.disabled = true; btn.textContent = '⏳ Ajout...';
+  try {
+    const listId = await getTaskListId();
+    const body = { title, importance: prio };
+    if (date) body.dueDateTime = { dateTime: date + 'T00:00:00', timeZone: 'America/Toronto' };
+    await graphPost(`/me/todo/lists/${listId}/tasks`, body);
+    document.getElementById('tache-title').value = '';
+    document.getElementById('tache-date').value = '';
+    showToast('✅ Tâche ajoutée dans Outlook!', 'success');
+    await loadTaches();
+  } catch (e) {
+    showToast('Erreur: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '+ Ajouter dans Outlook';
+  }
+}
+
+async function completeTask(id) {
+  try {
+    const listId = await getTaskListId();
+    await graphPatch(`/me/todo/lists/${listId}/tasks/${id}`, { status: 'completed' });
+    showToast('✅ Tâche complétée!', 'success');
+    await loadTaches();
+  } catch (e) { showToast('Erreur: ' + e.message, 'error'); }
+}
+
+async function deleteTask(id) {
+  try {
+    const listId = await getTaskListId();
+    await graphDelete(`/me/todo/lists/${listId}/tasks/${id}`);
+    showToast('🗑 Tâche supprimée', '');
+    await loadTaches();
+  } catch (e) { showToast('Erreur: ' + e.message, 'error'); }
+}
+
+// ─── RDV (Outlook Calendar) ───
+async function loadRdv() {
+  const listEl = document.getElementById('rdv-list');
+  const dashEl = document.getElementById('dash-rdv');
+  listEl.innerHTML = '<div class="loading"><div class="spinner"></div> Chargement depuis Outlook...</div>';
+  if (dashEl) dashEl.innerHTML = '<div class="loading"><div class="spinner"></div> Chargement...</div>';
+  try {
+    const now = new Date().toISOString();
+    const future = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const data = await graphGet(`/me/calendarview?startDateTime=${now}&endDateTime=${future}&$orderby=start/dateTime&$top=15&$select=id,subject,start,end,location,bodyPreview`);
+    const events = data.value || [];
+    document.getElementById('d-rdv').textContent = events.length;
+    renderRdvList(events, listEl);
+    if (dashEl) renderRdvList(events.slice(0, 3), dashEl);
+  } catch (e) {
+    listEl.innerHTML = `<div class="empty"><span class="empty-icon">❌</span>${e.message}</div>`;
+  }
+}
+
+function renderRdvList(events, el) {
+  if (!events.length) { el.innerHTML = '<div class="empty"><span class="empty-icon">📅</span>Aucun rendez-vous à venir</div>'; return; }
+  el.innerHTML = events.map(e => `
+    <div class="item-card synced">
+      <div class="item-bar" style="background:var(--accent)"></div>
+      <div class="item-body">
+        <div class="item-title">${escHtml(e.subject || '(Sans titre)')}</div>
+        ${e.location?.displayName ? `<div class="item-desc">📍 ${escHtml(e.location.displayName)}</div>` : ''}
+        <div class="item-meta">
+          <span class="outlook-badge">Outlook</span>
+          <span class="tag tag-blue">📅 ${fmtDT(e.start?.dateTime)}</span>
+        </div>
+      </div>
+      <div class="item-actions">
+        <button class="btn btn-danger" onclick="deleteRdv('${e.id}')">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addRdv() {
+  const title = document.getElementById('rdv-title').value.trim();
+  const start = document.getElementById('rdv-start').value;
+  const end = document.getElementById('rdv-end').value;
+  const lieu = document.getElementById('rdv-lieu').value.trim();
+  if (!title || !start) { showToast('⚠️ Titre et heure de début requis!', 'error'); return; }
+  const endVal = end || new Date(new Date(start).getTime() + 60 * 60 * 1000).toISOString().slice(0, 16);
+  const btn = document.getElementById('btn-add-rdv');
+  btn.disabled = true; btn.textContent = '⏳ Création...';
+  try {
+    const body = {
+      subject: title,
+      start: { dateTime: start + ':00', timeZone: 'America/Toronto' },
+      end: { dateTime: endVal + ':00', timeZone: 'America/Toronto' },
+      isReminderOn: true,
+      reminderMinutesBeforeStart: 15
+    };
+    if (lieu) body.location = { displayName: lieu };
+    if (lieu) body.body = { contentType: 'text', content: lieu };
+    await graphPost('/me/events', body);
+    document.getElementById('rdv-title').value = '';
+    document.getElementById('rdv-start').value = '';
+    document.getElementById('rdv-end').value = '';
+    document.getElementById('rdv-lieu').value = '';
+    showToast('📅 RDV créé dans Outlook + iPhone!', 'success');
+    await loadRdv();
+  } catch (e) {
+    showToast('Erreur: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '+ Créer dans Outlook';
+  }
+}
+
+async function deleteRdv(id) {
+  try {
+    await graphDelete('/me/events/' + id);
+    showToast('🗑 RDV supprimé de Outlook', '');
+    await loadRdv();
+  } catch (e) { showToast('Erreur: ' + e.message, 'error'); }
+}
+
+// ── START ──
+initMsal();
+</script>
+</body>
+</html>
